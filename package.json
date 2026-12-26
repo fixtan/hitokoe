@@ -1,0 +1,17 @@
+{
+  "name": "hitokoe",
+  "version": "0.1.0",
+  "description": "Tiny Japanese text-to-speech in pure JavaScript. No dependencies, no WASM, no voice data. ひらがなをしゃべって歌う、1 ファイルの音声合成",
+  "type": "module",
+  "main": "./hitokoe.js",
+  "types": "./hitokoe.d.ts",
+  "exports": { ".": { "types": "./hitokoe.d.ts", "default": "./hitokoe.js" } },
+  "files": ["hitokoe.js", "hitokoe.d.ts"],
+  "sideEffects": false,
+  "scripts": { "test": "node --test" },
+  "keywords": ["tts", "text-to-speech", "speech-synthesis", "japanese", "hiragana", "formant", "singing", "lip-sync", "vrm", "webaudio"],
+  "author": "Lain (fixtan)",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/fixtan/hitokoe.git" },
+  "homepage": "https://lain-lab.com/hitokoe"
+}

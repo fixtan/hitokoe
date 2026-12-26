@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>hitokoe — example</title>
+<style>
+  body { max-width: 620px; margin: 40px auto; padding: 0 16px; font: 16px/1.7 system-ui, sans-serif; color: #16242e; background: #f3f7fa; }
+  input, select, button { font: inherit; padding: 8px 10px; } input { width: 100%; box-sizing: border-box; font-size: 20px; }
+  p { display: flex; gap: 8px; flex-wrap: wrap; } #mouth { font-size: 90px; line-height: 1.2; text-align: center; } #info { color: #a03; min-height: 1.7em; }
+</style>
+<h1>hitokoe</h1>
+<input id="text" value="もしもし、きこえてる？" aria-label="ひらがな">
+<p><select id="voice" aria-label="声"><option value="a">やわらかい<option value="b">甘め<option value="c">落ち着き<option value="d">幼い<option value="e">息まじり<option value="chip">電子音<option value="hush">ひそひそ</select>
+  <button id="say">しゃべる</button><button id="sing">うたう</button><button id="save">WAV</button></p>
+<div id="mouth">ー</div><div id="info"></div>
+<script type="module">
+  import { speak, wav } from '../hitokoe.js';
+  const $ = id => document.getElementById(id), KANA = { a: 'あ', i: 'い', u: 'う', e: 'え', o: 'お', n: 'ー' };
+  let ctx, node;
+
+  async function play({ wave, rate, mouth, skipped }) {
+    $('info').textContent = skipped.length ? `読めない文字: ${skipped.join('')}` : '';
+    ctx ??= new AudioContext(); await ctx.resume(); node?.stop();
+    const buf = ctx.createBuffer(1, wave.length, rate); buf.copyToChannel(wave, 0);
+    const me = node = ctx.createBufferSource(); me.buffer = buf; me.connect(ctx.destination);
+    const at = ctx.currentTime + .05; me.start(at);
+    (function lips() { // いまの口の形。VRM なら、ここで表情 aa / ih / ou / ee / oh を動かす
+      const t = ctx.currentTime - at, now = mouth.findLast(m => m.t <= t);
+      $('mouth').textContent = KANA[now ? now.v : 'n']; if (me === node && t < buf.duration) requestAnimationFrame(lips);
+    })();
+  }
+  const NOTES = [['き', 72], ['み', 72], ['に', 79], ['と', 79], ['ど', 81], ['け', 81], ['よ', 79, 2]].map(([k, n, b = 1]) => ({ k, n, b }));
+  $('say').onclick = () => play(speak($('text').value, { voice: $('voice').value }));
+  $('sing').onclick = () => play(speak(NOTES, { voice: $('voice').value, tempo: 112 }));
+  $('save').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([wav(speak($('text').value, { voice: $('voice').value }).wave)], { type: 'audio/wav' })); a.download = 'hitokoe.wav'; a.click(); };
+</script>
+</html>
